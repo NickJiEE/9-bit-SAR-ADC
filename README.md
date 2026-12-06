@@ -368,7 +368,7 @@ The measured 2 kHz results are 4.55 dB lower in SNDR and 10.27 dB lower in SFDR 
 
 ## Datasheet
 
-[SAR9 datasheet (PDF)](docs/SAR9_datasheet.pdf) — device overview, die-pad configuration, measured electrical characteristics, FFT spectra, frequency sweeps, INL/DNL, and power measurements.
+[SAR9 datasheet (PDF)](SAR9_datasheet.pdf) — device overview, die-pad configuration, measured electrical characteristics, FFT spectra, frequency sweeps, INL/DNL, and power measurements.
 
 ---
 
