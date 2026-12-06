@@ -288,7 +288,7 @@ The measurements use **core 1**, the second ADC core from the top in the die lay
 </p>
 
 <p align="center">
-  <img src="images/daughterboard_wirebond.png">
+  <img src="images/daughterboard_wirebond.png" width="600">
 </p>
 
 ### Test Conditions
