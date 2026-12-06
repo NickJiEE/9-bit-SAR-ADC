@@ -322,11 +322,7 @@ The testing covered dynamic performance, static linearity, and power consumption
 </p>
 
 <p align="center">
-  <img src="images/SNR_SNDR_sweep.png">
-</p>
-
-<p align="center">
-  <img src="images/SFDR_sweep.png">
+  <img src="images/metrics_vs_frequency.png">
 </p>
 
 <p align="center">
@@ -334,7 +330,7 @@ The testing covered dynamic performance, static linearity, and power consumption
 </p>
 
 <p align="center">
-  <img src="images/power_sweep.png">
+  <img src="images/power_vs_sampling_frequency.png">
 </p>
 
 ---
