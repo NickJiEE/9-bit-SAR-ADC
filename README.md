@@ -243,6 +243,10 @@ The ADC was merged with five other groups' designs into a **6-ADC top chip** for
 - **Full chip DRC/LVS closure** — ran and helped resolving violations including density and antenna
 
 <p align="center">
+  <img src="images/floor_plan.png">
+</p>
+
+<p align="center">
   <img src="images/adc_chip_black_annotated.png">
 </p>
 
