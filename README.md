@@ -1,6 +1,6 @@
 # 9-bit 8-MS/s Differential SAR ADC — TSMC 65nm
 
-> End-to-end custom IC design, layout, physical verification, tape-out, daughterboard design, board assembly, and post-silicon characterization of a 9-bit differential Successive Approximation Register (SAR) ADC in TSMC 65nm, featuring a Razavi-style bootstrapped sampling network. Developed as part of an Apple-sponsored project at UC San Diego, fabricated in a collaborative six-core chip, and experimentally characterized at 8 MS/s using a chip-on-board (COB) evaluation platform.
+> End-to-end custom IC design, layout, physical verification, tape-out, PCB development, and post-silicon characterization of a 9-bit differential Successive Approximation Register (SAR) ADC in TSMC 65nm, featuring a Razavi-style bootstrapped sampling network. Developed as part of an Apple-sponsored project at UC San Diego, fabricated in a collaborative six-core chip, and experimentally characterized at 8 MS/s using a chip-on-board (COB) evaluation platform.
 
 ---
 
@@ -276,11 +276,11 @@ Top-level chip layout with annotated devices, pins, and DCAPs.
 
 ## PCB Development & Packaging
 
-A custom evaluation platform was developed in **Altium Designer** to characterize the fabricated ADC using a daughterboard–motherboard configuration with **chip-on-board (COB) packaging**. The motherboard was designed by Omar Cardoso, and each team designed its own daughterboard.
+A custom evaluation platform was developed in **Altium Designer** to characterize the fabricated ADC using a daughterboard–motherboard configuration with **chip-on-board (COB) packaging**. My teammate Zhiheng Zhang and I designed the motherboard, with the analog filter simulation as my part. I also designed our team's daughterboard and wire-bonding plan, but the class selected Omar Cardoso's daughterboard design for fabrication.
 
 ### Daughterboard & Wire-Bonding Design
 
-Each team independently designed a daughterboard and wire-bonding plan for the shared six-core die, following a common set of design requirements. The class selected another team's design for fabrication and final COB packaging; the figures below show that selected design, which was used for testing.
+Each team independently designed a daughterboard and wire-bonding plan for the shared six-core die, following a common set of design requirements. The class selected Omar Cardoso's design for fabrication and final COB packaging; the figures below show that selected design, which was used for testing.
 
 The daughterboard provides the electrical interface between the bare silicon die and the evaluation motherboard. Both my design and the selected design incorporate:
 
@@ -294,19 +294,41 @@ The daughterboard provides the electrical interface between the bare silicon die
 <p align="center">
   <img src="images/daughterboard_sch.png" alt="Daughterboard schematic">
 </p>
-<p align="center"><em>Daughterboard schematic (selected design, from another team).</em></p>
+<p align="center"><em>Daughterboard schematic (selected design, by Omar Cardoso).</em></p>
 
 <p align="center">
   <img src="images/daughterboard_pcb.png" alt="Daughterboard PCB layout">
 </p>
-<p align="center"><em>Daughterboard PCB layout (selected design, from another team).</em></p>
+<p align="center"><em>Daughterboard PCB layout (selected design, by Omar Cardoso).</em></p>
 
 <p align="center">
   <img src="images/daughterboard_wirebond.png" width="600" alt="Wire-bonding diagram">
 </p>
-<p align="center"><em>Wire-bonding diagram for the shared six-core die (selected design, from another team).</em></p>
+<p align="center"><em>Wire-bonding diagram for the shared six-core die (selected design, by Omar Cardoso).</em></p>
 
-My own daughterboard and wire-bonding design followed the same requirements but was not selected for fabrication.
+#### My Daughterboard Design
+
+My own daughterboard and wire-bonding design followed the same requirements but was not selected for fabrication. Design choices included:
+
+- DVDD supply ring
+- VSS ground paddle with down bonds
+- DCAPs placed close to the power and ground pins
+- L-shaped alignment marker on the mechanical layer indicating die orientation
+
+<p align="center">
+  <img src="images/my_daughterboard_pcb.png" width="300" alt="My daughterboard PCB layout">
+</p>
+<p align="center"><em>My daughterboard PCB layout (not selected for fabrication).</em></p>
+
+<p align="center">
+  <img src="images/my_daughterboard_drc.png" width="700" alt="Altium design rule verification report">
+</p>
+<p align="center"><em>Altium design rule check for my daughterboard: 0 warnings, 0 rule violations.</em></p>
+
+<p align="center">
+  <img src="images/my_daughterboard_wirebond.png" width="450" alt="My wire-bonding diagram">
+</p>
+<p align="center"><em>My wire-bonding diagram. The alignment marker indicates die orientation; down bonds are shown in orange.</em></p>
 
 <!-- PHOTO PLACEHOLDER: Add images/fabricated_die_wirebonds.png, then uncomment this block.
 <p align="center">
@@ -317,13 +339,13 @@ My own daughterboard and wire-bonding design followed the same requirements but 
 
 ### Motherboard Design
 
-The four-layer evaluation motherboard, designed by Omar Cardoso, provides analog signal conditioning, power distribution, clock input, and digital readout interfaces for silicon characterization. Its functional blocks include:
+The four-layer evaluation motherboard, designed by my teammate Zhiheng Zhang and me, provides analog signal conditioning, power distribution, clock input, and digital readout interfaces for silicon characterization. Its functional blocks include:
 
-- Input voltage follower and anti-aliasing low-pass filter
-- Single-ended-to-differential (SE-DE) converter and common-mode voltage generation
+- Input voltage follower and second-order Sallen-Key anti-aliasing filter
+- Single-ended-to-differential (SE-DE) converter, with the common-mode voltage (VCM) derived by dividing a 1.25 V reference for lower noise
 - 1 V voltage regulation and supply decoupling
-- Separate analog and digital ground regions
-- Digital output buffers, termination resistors, and ADC core selection switches
+- Separate analog and digital ground regions, joined by a ferrite bead
+- Digital output buffers with series termination, and switches and jumpers to select the ADC core
 - SMA connectors for analog input, clock, and power supplies
 - Test points and headers for hardware debugging and digital acquisition
 
@@ -339,7 +361,7 @@ The four-layer evaluation motherboard, designed by Omar Cardoso, provides analog
 
 ### Analog Front-End Filter Simulation
 
-MATLAB simulations were performed to evaluate the frequency response of the motherboard's analog input filter and guide component selection. The analysis considered passband gain, bandwidth, cutoff frequency, and stability margins to determine appropriate resistor and capacitor values for the desired response.
+MATLAB simulations were performed to evaluate the frequency response of the motherboard's second-order Sallen-Key anti-aliasing filter and guide component selection. The analysis considered passband gain, bandwidth, cutoff frequency, and stability margins to determine appropriate resistor and capacitor values for the desired response.
 
 <!-- PLOT PLACEHOLDER: Add images/filter_frequency_response.png, then uncomment this block.
 <p align="center">
@@ -365,7 +387,7 @@ The evaluation motherboard was manually assembled using SMD soldering, including
 
 ### Hardware Setup
 
-The fabricated ADC was characterized using the custom evaluation motherboard and a wire-bonded COB daughterboard (another team's design, selected by the class). Laboratory waveform generators provided the analog input and sampling clock, DC power supplies powered the evaluation platform, an oscilloscope was used for waveform verification, and a logic analyzer captured the parallel digital outputs.
+The fabricated ADC was characterized using the custom evaluation motherboard and a wire-bonded COB daughterboard (designed by Omar Cardoso, selected by the class). Laboratory waveform generators provided the analog input and sampling clock, DC power supplies powered the evaluation platform, an oscilloscope was used for waveform verification, and a logic analyzer captured the parallel digital outputs.
 
 The measurements use **core 1**, the second ADC core from the top in the die layout. The shared 6:1 output MUX routes the selected core's **OUT[8:0] and EOC** signals to the output pads. Core 1 is selected with **S2 S1 S0 = 100**.
 
@@ -475,10 +497,10 @@ The measured 2 kHz results are 4.55 dB lower in SNDR and 10.27 dB lower in SFDR 
 ## My Contributions — Post-Silicon Development
 
 - **Daughterboard PCB Design** — Designed a two-layer COB daughterboard in Altium Designer, including bare-die placement, bond-pad routing, local supply decoupling, and motherboard connectivity. My design was not selected for fabrication.
-- **Wire-Bonding Design** — Developed my own wire-bonding diagram and pin mapping for the shared six-core ADC die. Another team's daughterboard design was selected for fabrication and final packaging.
-- **Analog Filter Simulation** — Performed MATLAB frequency-response simulations to evaluate filter gain, bandwidth, and stability margins, guiding resistor and capacitor selection for the motherboard's analog front-end filter.
+- **Wire-Bonding Design** — Developed my own wire-bonding diagram and pin mapping for the shared six-core ADC die. Omar Cardoso's daughterboard design was selected for fabrication and final packaging.
+- **Analog Filter Simulation** — Performed MATLAB frequency-response simulations to evaluate filter gain, bandwidth, and stability margins, guiding resistor and capacitor selection for the motherboard's Sallen-Key anti-aliasing filter (motherboard designed with my teammate Zhiheng Zhang).
 - **PCB Assembly** — Hand-assembled the evaluation motherboard, including SMD components.
-- **Post-Silicon Characterization** — Collaborated with my teammate on testing and characterization of the fabricated SAR ADC, including dynamic performance, static linearity, and power consumption.
+- **Post-Silicon Characterization** — Collaborated with my teammate Zhiheng Zhang on testing and characterization of the fabricated SAR ADC, including dynamic performance, static linearity, and power consumption.
 - **Technical Documentation** — Contributed to the final technical presentation and preparation of the four-page SAR9 device datasheet, documenting the architecture, pin configuration, electrical characteristics, and measured silicon performance.
 
 ---
@@ -502,7 +524,7 @@ The measured 2 kHz results are 4.55 dB lower in SNDR and 10.27 dB lower in SFDR 
 | Verilog | SAR controller RTL, 6-to-1 MUX |
 | Cadence Genus | SAR controller and MUX synthesis |
 | Cadence Innovus | SAR controller and MUX place-and-route |
-| Altium Designer | Daughterboard schematic capture and PCB layout |
+| Altium Designer | Motherboard and daughterboard schematic capture and PCB layout |
 | MATLAB | Analog filter frequency-response simulation and component selection |
 | Python | Measurement automation, digital acquisition, and numerical analysis |
 | PyVISA / SCPI | Laboratory instrument control |
