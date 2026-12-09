@@ -328,12 +328,10 @@ My own daughterboard and wire-bonding design followed the same requirements but 
 </p>
 <p align="center"><em>My wire-bonding diagram. The alignment marker indicates die orientation; down bonds are shown in orange.</em></p>
 
-<!-- PHOTO PLACEHOLDER: Add images/fabricated_die_wirebonds.png, then uncomment this block.
 <p align="center">
   <img src="images/fabricated_die_wirebonds.png" width="600" alt="Fabricated die with visible wire bonds">
 </p>
 <p align="center"><em>Close-up of the fabricated TSMC 65nm die and wire bonds before encapsulation.</em></p>
--->
 
 ### Motherboard Design
 
@@ -375,12 +373,10 @@ LTspice AC simulations were used to evaluate the frequency response of the mothe
 
 The evaluation motherboard was manually assembled using SMD soldering, including the analog front-end circuitry, voltage regulator, digital output buffers, passive components, and associated connectors and headers. The fabricated die was wire-bonded to the selected daughterboard, which plugs into the motherboard for testing.
 
-<!-- PHOTO PLACEHOLDER: Add images/assembled_test_pcb.png, then uncomment this block.
 <p align="center">
   <img src="images/assembled_test_pcb.png" width="750" alt="Fully assembled ADC test PCB">
 </p>
 <p align="center"><em>Fully assembled evaluation motherboard with the COB daughterboard installed.</em></p>
--->
 
 ---
 
