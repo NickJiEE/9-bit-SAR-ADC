@@ -64,6 +64,7 @@ The values below describe the design and simulation results. Full-ADC post-layou
 | ADC Core Area | 399.2 × 341.5 µm |
 | Comparator Offset (MC mean, FF) | < 3.2 mV |
 | Comparator Offset (MC mean, SS) | < 1.8 mV |
+| Comparator Offset (MC mean, TT) | < 2.48 mV |
 | CDAC Capacitor Mismatch | < ±0.2% (all but one lower-bit capacitor) |
 | Bootstrapped Switch V_GS Variation | ~25 mV |
 | SFDR before bootstrapping | 43 dB |
@@ -155,16 +156,13 @@ A **dynamic two-stage comparator [(Van Elzakker, JSSC 2010)](https://ris.utwente
 - **Guard rings** on all NMOS and PMOS wells to suppress substrate noise coupling from the digital SAR controller switching
 
 **Simulation:**
-- ADE L used to characterize propagation delay across process corners (global variation)
-- ADE XL Monte Carlo (device mismatch + global process variation) run at FF and SS corners with N = 100 iterations
+- ADE XL Monte Carlo (device mismatch + global process variation) run at the FF, SS, and TT corners with N = 100 iterations per corner, used to extract mean offset and propagation delay
 
 | Corner | Mean Offset | Propagation Delay |
 |--------|------------|------------------|
 | FF | < 3.20 mV | 261.0 ps |
 | SS | < 1.80 mV | 491.2 ps |
-| TT | — | 342.2 ps |
-
-Monte Carlo offset was run at the FF and SS corners only; the TT propagation delay comes from ADE L.
+| TT | < 2.48 mV | 342.2 ps |
 
 <p align="center">
   <img src="images/comparator_black_annotated.png">
@@ -238,8 +236,8 @@ Full **R + C + Cc** extraction was performed on all blocks using Calibre xRC pri
 | Simulation | Tool | Purpose |
 |---|---|---|
 | SNDR & SFDR | ADE L (post-layout) | Full ADC performance with extracted parasitics, metal fillers, and DCAP cells |
-| Comparator delay | ADE L | Propagation delay vs overdrive across corners |
-| Comparator offset | ADE XL Monte Carlo | Device mismatch + global variation across FF and SS corners |
+| Comparator delay & offset | ADE XL Monte Carlo | Propagation delay and offset (device mismatch + global variation) across FF, SS, and TT corners |
+| Bootstrapped sampling network | ADE L | Functionality checks of the sampling switch |
 | CDAC mismatch | ADE L | Capacitor ratio deviation from ideal binary weights |
 
 ### DRC / LVS
