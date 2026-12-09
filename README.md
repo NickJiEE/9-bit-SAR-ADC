@@ -528,7 +528,9 @@ The measured 2 kHz results are 4.55 dB lower in SNDR and 10.27 dB lower in SFDR 
 | Python | Measurement automation, digital acquisition, and numerical analysis |
 | PyVISA / SCPI | Laboratory instrument control |
 | PyDSView | Logic analyzer configuration and digital acquisition |
-| Keysight test equipment | Signal generation, power measurement, and waveform verification |
+| Keysight FG33532A waveform generator | Analog input and sampling clock generation |
+| Keysight InfiniiVision MSOX3104G mixed-signal oscilloscope | Waveform verification |
+| Keysight E36441A four-output autoranging DC power supply | Evaluation platform power and power measurement |
 | DSLogic logic analyzer | Parallel ADC digital output capture |
 
 ---
