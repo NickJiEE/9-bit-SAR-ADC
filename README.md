@@ -351,9 +351,9 @@ The four-layer evaluation motherboard, designed by my teammate Zhiheng Zhang and
 <p align="center"><em>Evaluation motherboard schematic.</em></p>
 
 <p align="center">
-  <img src="images/test_pcb.png" alt="Evaluation test PCB">
+  <img src="images/motherboard_pcb.png" alt="Evaluation motherboard PCB">
 </p>
-<p align="center"><em>Evaluation test PCB.</em></p>
+<p align="center"><em>Evaluation motherboard PCB layout.</em></p>
 
 ### Analog Front-End Filter Simulation
 
