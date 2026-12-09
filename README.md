@@ -361,14 +361,17 @@ The four-layer evaluation motherboard, designed by my teammate Zhiheng Zhang and
 
 ### Analog Front-End Filter Simulation
 
-MATLAB simulations were performed to evaluate the frequency response of the motherboard's second-order Sallen-Key anti-aliasing filter and guide component selection. The analysis considered passband gain, bandwidth, cutoff frequency, and stability margins to determine appropriate resistor and capacitor values for the desired response.
+LTspice AC simulations were used to evaluate the frequency response of the motherboard's input chain, which consists of an input buffer, a second-order Sallen-Key anti-aliasing filter, and the single-ended-to-differential converter, and to guide resistor and capacitor selection. The filter's calculated cutoff frequency is f₀ = 1 / (2π√(R₁C₁R₂C₂)) = 937.8 kHz, and the simulated cutoff is about 934 kHz.
 
-<!-- PLOT PLACEHOLDER: Add images/filter_frequency_response.png, then uncomment this block.
 <p align="center">
-  <img src="images/filter_frequency_response.png" width="700" alt="MATLAB filter frequency response">
+  <img src="images/ltspice_filter_schematic.png" width="800" alt="LTspice schematic of the motherboard input chain">
 </p>
-<p align="center"><em>MATLAB-simulated frequency response of the analog input filter.</em></p>
--->
+<p align="center"><em>LTspice schematic of the input chain: input buffer (U1), Sallen-Key low-pass filter (U2), and single-ended-to-differential converter (U3).</em></p>
+
+<p align="center">
+  <img src="images/filter_frequency_response.png" width="800" alt="LTspice simulated frequency response of the input filter chain">
+</p>
+<p align="center"><em>Simulated AC response (solid: magnitude, dashed: phase) with a cutoff of about 934 kHz. Traces: V(inp) green, V(inn) blue, differential V(inn,inp) red.</em></p>
 
 ### PCB Assembly
 
@@ -391,12 +394,10 @@ The fabricated ADC was characterized using the custom evaluation motherboard and
 
 The measurements use **core 1**, the second ADC core from the top in the die layout. The shared 6:1 output MUX routes the selected core's **OUT[8:0] and EOC** signals to the output pads. Core 1 is selected with **S2 S1 S0 = 100**.
 
-<!-- PHOTO PLACEHOLDER: Add images/measurement_setup.png, then uncomment this block.
 <p align="center">
   <img src="images/measurement_setup.png" width="750" alt="Laboratory measurement setup">
 </p>
 <p align="center"><em>Laboratory setup for post-silicon ADC characterization.</em></p>
--->
 
 ### Test Conditions
 
@@ -498,7 +499,7 @@ The measured 2 kHz results are 4.55 dB lower in SNDR and 10.27 dB lower in SFDR 
 
 - **Daughterboard PCB Design** — Designed a two-layer COB daughterboard in Altium Designer, including bare-die placement, bond-pad routing, local supply decoupling, and motherboard connectivity. My design was not selected for fabrication.
 - **Wire-Bonding Design** — Developed my own wire-bonding diagram and pin mapping for the shared six-core ADC die. Omar Cardoso's daughterboard design was selected for fabrication and final packaging.
-- **Analog Filter Simulation** — Performed MATLAB frequency-response simulations to evaluate filter gain, bandwidth, and stability margins, guiding resistor and capacitor selection for the motherboard's Sallen-Key anti-aliasing filter (motherboard designed with my teammate Zhiheng Zhang).
+- **Analog Filter Simulation** — Performed LTspice AC simulations of the motherboard's input chain (buffer, second-order Sallen-Key anti-aliasing filter, and single-ended-to-differential converter) to verify the roughly 934 kHz cutoff and guide resistor and capacitor selection (motherboard designed with my teammate Zhiheng Zhang).
 - **PCB Assembly** — Hand-assembled the evaluation motherboard, including SMD components.
 - **Post-Silicon Characterization** — Collaborated with my teammate Zhiheng Zhang on testing and characterization of the fabricated SAR ADC, including dynamic performance, static linearity, and power consumption.
 - **Technical Documentation** — Contributed to the final technical presentation and preparation of the four-page SAR9 device datasheet, documenting the architecture, pin configuration, electrical characteristics, and measured silicon performance.
@@ -525,7 +526,7 @@ The measured 2 kHz results are 4.55 dB lower in SNDR and 10.27 dB lower in SFDR 
 | Cadence Genus | SAR controller and MUX synthesis |
 | Cadence Innovus | SAR controller and MUX place-and-route |
 | Altium Designer | Motherboard and daughterboard schematic capture and PCB layout |
-| MATLAB | Analog filter frequency-response simulation and component selection |
+| LTspice | AC simulation of the motherboard input filter chain and component selection |
 | Python | Measurement automation, digital acquisition, and numerical analysis |
 | PyVISA / SCPI | Laboratory instrument control |
 | PyDSView | Logic analyzer configuration and digital acquisition |
