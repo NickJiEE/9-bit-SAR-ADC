@@ -1,6 +1,6 @@
-# 9-bit Differential SAR ADC — TSMC 65nm
+# 9-bit 8-MS/s Differential SAR ADC — TSMC 65nm
 
-> Full custom IC design, layout, post-layout verification, and silicon characterization of a 9-bit differential Successive Approximation Register (SAR) ADC in TSMC 65nm, featuring a Razavi-style bootstrapped sampling network. Taped out as part of a 6-group collaborative top chip and tested at 8 MS/s using a chip-on-board evaluation setup.
+> End-to-end custom IC design, layout, physical verification, tape-out, PCB development, and post-silicon characterization of a 9-bit differential Successive Approximation Register (SAR) ADC in TSMC 65nm, featuring a Razavi-style bootstrapped sampling network. Developed as part of an Apple-sponsored project at UC San Diego, fabricated in a collaborative six-core chip, and experimentally characterized at 8 MS/s using a chip-on-board (COB) evaluation platform.
 
 ---
 
@@ -18,13 +18,22 @@
 - [Layout Methodology](#layout-methodology)
 - [Verification & Simulation](#verification--simulation)
 - [Top-Level Tape-Out](#top-level-tape-out)
+- [PCB Development & Packaging](#pcb-development--packaging)
+  - [Daughterboard & Wire-Bonding Design](#daughterboard--wire-bonding-design)
+  - [Motherboard Design](#motherboard-design)
+  - [Analog Front-End Filter Simulation](#analog-front-end-filter-simulation)
+  - [PCB Assembly](#pcb-assembly)
 - [Silicon Testing](#silicon-testing)
   - [Hardware Setup](#hardware-setup)
   - [Test Conditions](#test-conditions)
+  - [Measurement Automation & Data Acquisition](#measurement-automation--data-acquisition)
   - [Characterization](#characterization)
 - [Results](#results)
+  - [Measured Silicon Performance](#measured-silicon-performance)
+  - [Post-Layout Simulation](#post-layout-simulation)
+- [My Contributions — Post-Silicon Development](#my-contributions--post-silicon-development)
 - [Datasheet](#datasheet)
-- [Tools Used](#tools-used)
+- [Tools & Equipment Used](#tools--equipment-used)
 
 ---
 
@@ -32,7 +41,11 @@
 
 This project implements a **9-bit differential SAR ADC** designed and verified in TSMC 65nm using Cadence Virtuoso. The ADC uses a charge-redistribution CDAC architecture with a dynamic comparator and a fully synthesized digital SAR controller. A key focus of the design was improving linearity and SFDR through a custom bootstrapped sampling network, which holds the gate-source voltage of the input switches nearly constant across the full input swing.
 
-The design was completed as part of a multi-group course project (ECE 266A) and was subsequently merged into a **6-ADC top-level chip for tape-out**, where I also contributed the output multiplexer, buffer array, and top-level physical verification. The follow-up ECE 266B work characterized the fabricated chip using a wire-bonded daughterboard and a motherboard with input conditioning, filters, and buffers.
+The design was completed as part of an **Apple-sponsored, two-quarter IC design and testing project (ECE 266A / ECE 266B)** at UC San Diego. The ADC was integrated into a **six-core collaborative chip** and fabricated in TSMC 65nm. I also contributed the shared output multiplexer, buffer array, and top-level physical verification.
+
+Following fabrication, the project continued through PCB development, wire-bonding design, analog front-end simulation, hardware assembly, and post-silicon characterization using a custom COB evaluation platform.
+
+The fabricated ADC achieved **45.95 dB SNDR, 49.23 dBc SFDR, and 7.34-bit ENOB at 8 MS/s** with a 2 kHz input, and measured power consumption of **201.62 µW** at this sampling rate.
 
 ---
 
@@ -51,7 +64,7 @@ The values below describe the design and simulation results. Full-ADC post-layou
 | ADC Core Area | 399.2 × 341.5 µm |
 | Comparator Offset (MC mean, FF) | < 3.2 mV |
 | Comparator Offset (MC mean, SS) | < 1.8 mV |
-| CDAC Capacitor Mismatch | < ±0.2% |
+| CDAC Capacitor Mismatch | < ±0.2% (all but one lower-bit capacitor) |
 | Bootstrapped Switch V_GS Variation | ~25 mV |
 | SFDR before bootstrapping | 43 dB |
 | SFDR after bootstrapping | 59 dB (switch only) → 59.5 dB (full ADC) |
@@ -120,7 +133,7 @@ The CDAC uses a **binary-weighted capacitor array** with a unit capacitor derive
 Matching techniques applied:
 - **Dummy capacitor ring** surrounding the entire array to give edge capacitors the same fringe environment as interior ones
 - Iterative simulation-driven refinement to correct systematic gradients
-- Final mismatch across all binary-weighted caps: **< ±0.2%** from ideal ratios except one of the lower bit cap
+- Final mismatch across all binary-weighted capacitors: **< ±0.2%** from ideal ratios, except for one lower-bit capacitor
 
 <p align="center">
   <img src="images/DAC_black.png">
@@ -149,7 +162,9 @@ A **dynamic two-stage comparator [(Van Elzakker, JSSC 2010)](https://ris.utwente
 |--------|------------|------------------|
 | FF | < 3.20 mV | 261.0 ps |
 | SS | < 1.80 mV | 491.2 ps |
-| TT | < 2.48 mV | 342.2 ps |
+| TT | — | 342.2 ps |
+
+Monte Carlo offset was run at the FF and SS corners only; the TT propagation delay comes from ADE L.
 
 <p align="center">
   <img src="images/comparator_black_annotated.png">
@@ -166,12 +181,12 @@ A **dynamic two-stage comparator [(Van Elzakker, JSSC 2010)](https://ris.utwente
 The digital SAR controller implements the binary search algorithm, generating the CDAC switching sequence and capturing the comparator output at each bit cycle.
 
 **Design flow:**
-- RTL written in **VerilogA**
+- RTL written in **Verilog**
 - Synthesized using **Cadence Genus**
 - Place-and-routed in **Cadence Innovus**
 - **IO pin locations customized** to align with the comparator output and CDAC control inputs, minimizing routing length and reducing the area needed for interconnect
 
-**6-to-1 Output MUX:** For the top-level tape-out, a **6-to-1 multiplexer** was also designed in VerilogA to select the nine ADC data bits and EOC signal from any of the six SAR ADCs on the top chip for readout through the shared pad ring.
+**6-to-1 Output MUX:** For the top-level tape-out, a **6-to-1 multiplexer** was also designed in Verilog to select the nine ADC data bits and EOC signal from any of the six SAR ADCs on the top chip for readout through the shared pad ring.
 
 <p align="center">
   <img src="images/SAR_controller_black_annotated.png">
@@ -187,7 +202,7 @@ Top-chip level simulation using MUX's output, verifying the functionality of the
 
 ### Output Buffers
 
-A **10-bit buffer array** uses ten BUFFD8 library cells to drive the long on-chip traces from the SAR ADC digital outputs to the pad ring. Without buffering, signal integrity degrades along resistive metal traces at the distances involved in the top chip floorplan. Its operation was verified through top-level post-layout simulation.
+A **10-signal buffer array** (nine data bits and EOC) uses ten BUFFD8 library cells to drive the long on-chip traces from the SAR ADC digital outputs to the pad ring. Without buffering, signal integrity degrades along resistive metal traces at the distances involved in the top chip floorplan. Its operation was verified through top-level post-layout simulation.
 
 ---
 
@@ -243,9 +258,9 @@ The ADC was merged with five other groups' designs into a **6-ADC top chip** for
 
 **My contributions at the top level:**
 
-- **6-to-1 output MUX** (VerilogA) — selects the nine ADC data bits and EOC signal from the desired ADC for testing
-- **10-bit buffer array** — restores signal strength on long traces from ADC outputs to pads
-- **Full chip DRC/LVS closure** — ran and helped resolving violations including density and antenna
+- **6-to-1 output MUX** (Verilog) — selects the nine ADC data bits and EOC signal from the desired ADC for testing
+- **10-signal buffer array** — restores signal strength on long traces carrying nine ADC data bits and EOC to the pads
+- **Full chip DRC/LVS closure** — ran verification and helped resolve violations, including density and antenna rules
 
 <p align="center">
   <img src="images/floor_plan.png">
@@ -259,37 +274,105 @@ Top-level chip layout with annotated devices, pins, and DCAPs.
 
 ---
 
+## PCB Development & Packaging
+
+A custom evaluation platform was developed in **Altium Designer** to characterize the fabricated ADC using a daughterboard–motherboard configuration with **chip-on-board (COB) packaging**.
+
+### Daughterboard & Wire-Bonding Design
+
+The daughterboard provides the electrical interface between the bare silicon die and the evaluation motherboard. The original daughterboard design incorporates:
+
+- Two-layer FR-4 PCB with an ENEPIG surface finish specified for wire bonding
+- Bare-die placement, bond-pad routing, and die-to-pad clearance
+- Wire-bonding diagram and pin mapping for the shared six-core die
+- Local supply decoupling capacitors
+- 100-mil headers for motherboard connectivity
+- PCB design rule verification
+
+<p align="center">
+  <img src="images/daughterboard_sch.png" alt="Daughterboard schematic">
+</p>
+<p align="center"><em>Original daughterboard schematic.</em></p>
+
+<p align="center">
+  <img src="images/daughterboard_pcb.png" alt="Daughterboard PCB layout">
+</p>
+<p align="center"><em>Original daughterboard PCB layout.</em></p>
+
+<p align="center">
+  <img src="images/daughterboard_wirebond.png" width="600" alt="Wire-bonding diagram">
+</p>
+<p align="center"><em>Wire-bonding diagram for the shared six-core die.</em></p>
+
+Each team independently developed a daughterboard design for the shared die. Another team's daughterboard was randomly selected by the class for fabrication and final COB packaging; my original daughterboard design and wire-bonding plan are shown above.
+
+<!-- PHOTO PLACEHOLDER: Add images/fabricated_die_wirebonds.png, then uncomment this block.
+<p align="center">
+  <img src="images/fabricated_die_wirebonds.png" width="600" alt="Fabricated die with visible wire bonds">
+</p>
+<p align="center"><em>Close-up of the fabricated TSMC 65nm die and wire bonds before encapsulation.</em></p>
+-->
+
+### Motherboard Design
+
+The four-layer evaluation motherboard provides analog signal conditioning, power distribution, clock input, and digital readout interfaces for silicon characterization. Its functional blocks include:
+
+- Input voltage follower and anti-aliasing low-pass filter
+- Single-ended-to-differential (SE-DE) converter and common-mode voltage generation
+- 1 V voltage regulation and supply decoupling
+- Separate analog and digital ground regions
+- Digital output buffers, termination resistors, and ADC core selection switches
+- SMA connectors for analog input, clock, and power supplies
+- Test points and headers for hardware debugging and digital acquisition
+
+<p align="center">
+  <img src="images/motherboard_sch.png" alt="Evaluation motherboard schematic">
+</p>
+<p align="center"><em>Evaluation motherboard schematic.</em></p>
+
+<p align="center">
+  <img src="images/test_pcb.png" alt="Evaluation test PCB">
+</p>
+<p align="center"><em>Evaluation test PCB.</em></p>
+
+### Analog Front-End Filter Simulation
+
+MATLAB simulations were performed to evaluate the frequency response of the motherboard's analog input filter and guide component selection. The analysis considered passband gain, bandwidth, cutoff frequency, and stability margins to determine appropriate resistor and capacitor values for the desired response.
+
+<!-- PLOT PLACEHOLDER: Add images/filter_frequency_response.png, then uncomment this block.
+<p align="center">
+  <img src="images/filter_frequency_response.png" width="700" alt="MATLAB filter frequency response">
+</p>
+<p align="center"><em>MATLAB-simulated frequency response of the analog input filter.</em></p>
+-->
+
+### PCB Assembly
+
+The evaluation motherboard was manually assembled using SMD soldering, including the analog front-end circuitry, voltage regulator, digital output buffers, passive components, and associated connectors and headers. The fabricated die was wire-bonded to the selected daughterboard, which plugs into the motherboard for testing.
+
+<!-- PHOTO PLACEHOLDER: Add images/assembled_test_pcb.png, then uncomment this block.
+<p align="center">
+  <img src="images/assembled_test_pcb.png" width="750" alt="Fully assembled ADC test PCB">
+</p>
+<p align="center"><em>Fully assembled evaluation motherboard with the COB daughterboard installed.</em></p>
+-->
+
+---
+
 ## Silicon Testing
 
 ### Hardware Setup
 
-The motherboard and daughterboard schematics and PCB layouts were designed in **Altium Designer**.
-
-The fabricated die was tested in a **chip-on-board (COB)** assembly. The die is wire-bonded to a daughterboard with local decoupling capacitors, which plugs into a motherboard containing filters, buffers, and the connections for power, analog inputs, clock, and digital readout.
+The fabricated ADC was characterized using the custom evaluation motherboard and wire-bonded COB daughterboard. Laboratory waveform generators provided the analog input and sampling clock, DC power supplies powered the evaluation platform, an oscilloscope was used for waveform verification, and a logic analyzer captured the parallel digital outputs.
 
 The measurements use **core 1**, the second ADC core from the top in the die layout. The shared 6:1 output MUX routes the selected core's **OUT[8:0] and EOC** signals to the output pads. Core 1 is selected with **S2 S1 S0 = 100**.
 
-**Hardware figures**
-
+<!-- PHOTO PLACEHOLDER: Add images/measurement_setup.png, then uncomment this block.
 <p align="center">
-  <img src="images/test_pcb.png">
+  <img src="images/measurement_setup.png" width="750" alt="Laboratory measurement setup">
 </p>
-
-<p align="center">
-  <img src="images/motherboard_sch.png">
-</p>
-
-<p align="center">
-  <img src="images/daughterboard_sch.png">
-</p>
-
-<p align="center">
-  <img src="images/daughterboard_pcb.png">
-</p>
-
-<p align="center">
-  <img src="images/daughterboard_wirebond.png" width="600">
-</p>
+<p align="center"><em>Laboratory setup for post-silicon ADC characterization.</em></p>
+-->
 
 ### Test Conditions
 
@@ -303,6 +386,21 @@ The measurements use **core 1**, the second ADC core from the top in the die lay
 | Applied clock | 8 MHz, 0–2.5 V, 20% duty cycle |
 | Ambient condition | Room temperature |
 | Spectral test input frequencies | 2 kHz and 250 kHz |
+| Input frequency sweep | 1–100 kHz |
+| Sampling frequency sweep (power) | 1 kHz–10 MHz |
+
+### Measurement Automation & Data Acquisition
+
+Python-based scripts were used to automate instrument control, input-frequency sweeps, logic analyzer configuration, and digital data acquisition. The ADC's parallel digital outputs were captured and reconstructed into 9-bit conversion codes for subsequent numerical and spectral analysis.
+
+The measurement workflow included:
+
+1. Configure the waveform generator, supply voltages, and ADC operating conditions.
+2. Apply the analog input stimulus and sampling clock.
+3. Capture the digital output signals using the logic analyzer.
+4. Reconstruct ADC conversion codes from the captured digital data.
+5. Perform FFT-based spectral analysis and static linearity analysis.
+6. Repeat measurements across the input- and sampling-frequency ranges.
 
 ### Characterization
 
@@ -314,24 +412,29 @@ The testing covered dynamic performance, static linearity, and power consumption
 - **Power sweep:** Measured power consumption versus sampling frequency, including the 8 MS/s operating point.
 
 <p align="center">
-  <img src="images/measured_spectrum_2khz.png">
+  <img src="images/measured_spectrum_2khz.png" alt="Measured 2 kHz FFT spectrum">
 </p>
+<p align="center"><em>Measured FFT spectrum at a 2 kHz input.</em></p>
 
 <p align="center">
-  <img src="images/measured_spectrum_250khz.png">
+  <img src="images/measured_spectrum_250khz.png" alt="Measured 250 kHz FFT spectrum">
 </p>
+<p align="center"><em>Measured FFT spectrum at a 250 kHz input.</em></p>
 
 <p align="center">
-  <img src="images/metrics_vs_frequency.png">
+  <img src="images/metrics_vs_frequency.png" alt="Measured SNR, SNDR and SFDR versus input frequency">
 </p>
+<p align="center"><em>Measured dynamic performance versus input frequency (1–100 kHz).</em></p>
 
 <p align="center">
-  <img src="images/INL_DNL.png">
+  <img src="images/INL_DNL.png" alt="Measured integral and differential nonlinearity">
 </p>
+<p align="center"><em>Measured INL and DNL across the ADC output-code range.</em></p>
 
 <p align="center">
-  <img src="images/power_vs_sampling_frequency.png">
+  <img src="images/power_vs_sampling_frequency.png" alt="Measured power versus sampling frequency">
 </p>
+<p align="center"><em>Measured power consumption versus sampling frequency (1 kHz–10 MHz).</em></p>
 
 ---
 
@@ -355,8 +458,9 @@ At **8 MS/s**, the ADC achieved **45.95 dB SNDR**, **49.23 dBc SFDR**, and **7.3
 | DNL range | −1.00 to +2.68 LSB |
 | Missing output codes | 19, 469, 471, 490 |
 | Power at 8 MS/s | 201.62 µW |
+| Power at 10 MHz sampling clock | 242.49 µW |
 
-These values follow the electrical-characteristics table in the final datasheet. The missing codes and DNL minimum of −1 LSB identify a static-linearity limitation of the measured converter.
+These values follow the electrical-characteristics table in the final datasheet, except the 10 MHz power point, which comes from the final presentation. The missing codes and DNL minimum of −1 LSB identify a static-linearity limitation of the measured converter.
 
 ### Post-Layout Simulation
 
@@ -366,13 +470,24 @@ The measured 2 kHz results are 4.55 dB lower in SNDR and 10.27 dB lower in SFDR 
 
 ---
 
+## My Contributions — Post-Silicon Development
+
+- **Daughterboard PCB Design** — Designed a two-layer COB daughterboard in Altium Designer, including bare-die placement, bond-pad routing, local supply decoupling, and motherboard connectivity.
+- **Wire-Bonding Design** — Developed the wire-bonding diagram and pin mapping for the shared six-core ADC die. Another team's daughterboard design was selected for fabrication and final packaging.
+- **Analog Filter Simulation** — Performed MATLAB frequency-response simulations to evaluate filter gain, bandwidth, and stability margins, guiding resistor and capacitor selection for the motherboard's analog front-end filter.
+- **PCB Assembly** — Hand-assembled the evaluation motherboard, including SMD components.
+- **Post-Silicon Characterization** — Collaborated with my teammate on testing and characterization of the fabricated SAR ADC, including dynamic performance, static linearity, and power consumption.
+- **Technical Documentation** — Contributed to the final technical presentation and preparation of the four-page SAR9 device datasheet, documenting the architecture, pin configuration, electrical characteristics, and measured silicon performance.
+
+---
+
 ## Datasheet
 
 [SAR9 datasheet (PDF)](SAR9_datasheet.pdf) — device overview, die-pad configuration, measured electrical characteristics, FFT spectra, frequency sweeps, INL/DNL, and power measurements.
 
 ---
 
-## Tools Used
+## Tools & Equipment Used
 
 | Tool | Usage |
 |---|---|
@@ -382,11 +497,17 @@ The measured 2 kHz results are 4.55 dB lower in SNDR and 10.27 dB lower in SFDR 
 | Calibre xRC | R+C+Cc parasitic extraction |
 | Calibre DRC / LVS | Design rule check and layout-vs-schematic |
 | Cadence SKILL | CDAC array layout automation (LLM-assisted scripting) |
-| VerilogA | SAR controller RTL, 6-to-1 MUX |
+| Verilog | SAR controller RTL, 6-to-1 MUX |
 | Cadence Genus | SAR controller and MUX synthesis |
 | Cadence Innovus | SAR controller and MUX place-and-route |
 | Altium Designer | Motherboard and daughterboard schematic capture and PCB layout |
+| MATLAB | Analog filter frequency-response simulation and component selection |
+| Python | Measurement automation, digital acquisition, and numerical analysis |
+| PyVISA / SCPI | Laboratory instrument control |
+| PyDSView | Logic analyzer configuration and digital acquisition |
+| Keysight test equipment | Signal generation, power measurement, and waveform verification |
+| DSLogic logic analyzer | Parallel ADC digital output capture |
 
 ---
 
-*9-bit Differential SAR ADC · TSMC 65nm · ECE 266A / ECE 266B, UC San Diego*
+*9-bit 8-MS/s Differential SAR ADC · TSMC 65nm · Apple-sponsored ECE 266A / ECE 266B project, UC San Diego*
