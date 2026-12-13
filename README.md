@@ -25,6 +25,7 @@
   - [PCB Assembly](#pcb-assembly)
 - [Silicon Testing](#silicon-testing)
   - [Hardware Setup](#hardware-setup)
+  - [Hardware Bring-Up & Debugging](#hardware-bring-up--debugging)
   - [Test Conditions](#test-conditions)
   - [Measurement Automation & Data Acquisition](#measurement-automation--data-acquisition)
   - [Characterization](#characterization)
@@ -392,6 +393,37 @@ The measurements use **core 1**, the second ADC core from the top in the die lay
   <img src="images/measurement_setup.png" width="750" alt="Laboratory measurement setup">
 </p>
 <p align="center"><em>Laboratory setup for post-silicon ADC characterization.</em></p>
+
+### Hardware Bring-Up & Debugging
+
+During initial hardware bring-up and post-silicon 
+characterization, the following board-level issues and 
+signal-integrity observations were identified:
+
+**Digital Voltage-Domain Mismatch**
+
+A digital input connection on the evaluation platform was 
+initially configured for 2.5 V instead of the required 1 V 
+voltage domain. This was resolved by soldering an additional 
+header pin onto an existing 1 V test point, providing the 
+correct voltage connection without requiring a PCB redesign.
+
+**Clock-Induced Noise Coupling**
+
+Additional noise was observed on the analog input (VIN) when 
+the sampling clock was active, suggesting potential coupling 
+between digital switching activity and the analog signal path.
+
+Potential improvements for future design iterations include:
+
+- Improved isolation between clock and sensitive analog routing
+- Optimization of power distribution and ground return paths
+- Improved local supply decoupling
+- Optimization of clock routing and termination
+
+The exact coupling mechanism was not isolated, but the 
+observation highlights opportunities for further signal-integrity 
+optimization in future mixed-signal implementations.
 
 ### Test Conditions
 
