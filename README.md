@@ -396,34 +396,35 @@ The measurements use **core 1**, the second ADC core from the top in the die lay
 
 ### Hardware Bring-Up & Debugging
 
-During initial hardware bring-up and post-silicon 
-characterization, the following board-level issues and 
-signal-integrity observations were identified:
+During initial hardware bring-up and post-silicon
+characterization, the following observations were made:
 
-**Digital Voltage-Domain Mismatch**
+**Digital Supply Voltage Correction**
 
-A digital input connection on the evaluation platform was 
-initially configured for 2.5 V instead of the required 1 V 
-voltage domain. This was resolved by soldering an additional 
-header pin onto an existing 1 V test point, providing the 
-correct voltage connection without requiring a PCB redesign.
+The digital supply (DVDD) connection on the evaluation
+motherboard was initially configured for 2.5 V instead
+of the required 1 V supply for the ADC's digital blocks.
+This was resolved by soldering an additional header pin
+onto an existing 1 V test point, providing the correct
+supply connection without requiring a PCB redesign.
 
 **Clock-Induced Noise Coupling**
 
-Additional noise was observed on the analog input (VIN) when 
-the sampling clock was active, suggesting potential coupling 
-between digital switching activity and the analog signal path.
+Additional noise was observed on the analog input (VIN)
+when the 2.5 V sampling clock was active, suggesting
+potential coupling between the clock and the sensitive
+analog signal path.
 
 Potential improvements for future design iterations include:
 
-- Improved isolation between clock and sensitive analog routing
-- Optimization of power distribution and ground return paths
+- Improved isolation between clock and analog signal routing
+- Optimization of power and ground return paths
 - Improved local supply decoupling
 - Optimization of clock routing and termination
 
-The exact coupling mechanism was not isolated, but the 
-observation highlights opportunities for further signal-integrity 
-optimization in future mixed-signal implementations.
+Although the exact coupling mechanism was not isolated,
+this observation provides an opportunity for further
+signal-integrity optimization.
 
 ### Test Conditions
 
